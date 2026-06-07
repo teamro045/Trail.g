@@ -4,12 +4,14 @@
 
 <meta charset="UTF-8">
 <meta name="viewport"
-content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
-<title>TEAMROHITOFFICIAL45 Player</title>
+<meta name="referrer" content="no-referrer">
+
+<title>TEAMROHITOFFICIAL45</title>
 
 <link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/shaka-player@4.16.2/dist/controls.css"/>
+href="https://cdn.jsdelivr.net/npm/shaka-player@4.16.2/dist/controls.css">
 
 <style>
 
@@ -24,14 +26,18 @@ html,body{
   height:100%;
   background:#000;
   overflow:hidden;
-  font-family:Arial,sans-serif;
+  font-family:'Segoe UI',Roboto,Arial,sans-serif;
 }
 
-#player-container{
-  position:relative;
-  width:100%;
-  height:100%;
+/* PLAYER */
+
+#pc{
+  position:fixed;
+  inset:0;
   background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 
 video{
@@ -39,33 +45,49 @@ video{
   height:100%;
   object-fit:contain;
   background:#000;
+
+  will-change:transform;
+
   transform:translateZ(0);
+
   backface-visibility:hidden;
 }
 
 /* WATERMARK */
 
 #watermark{
+
   position:absolute;
-  top:14px;
-  left:14px;
+
+  top:10px;
+
+  left:12px;
+
   z-index:9999;
 
   color:#1e90ff;
-  font-size:18px;
-  font-weight:900;
-  letter-spacing:.8px;
 
-  transform:rotate(-12deg);
+  font-size:12px;
 
-  opacity:.95;
+  font-weight:700;
+
+  letter-spacing:.5px;
+
+  opacity:.9;
 
   pointer-events:none;
 
+  font-family:'Segoe UI',sans-serif;
+
   text-shadow:
-    0 0 10px rgba(30,144,255,.8),
-    0 0 20px rgba(30,144,255,.5),
-    2px 2px 6px rgba(0,0,0,.8);
+    0 0 4px rgba(30,144,255,.95),
+    0 0 8px rgba(30,144,255,.75),
+    0 0 14px rgba(30,144,255,.45),
+    1px 1px 4px rgba(0,0,0,.85);
+
+  backdrop-filter:blur(1px);
+
+  -webkit-backdrop-filter:blur(1px);
 }
 
 /* SHAKA UI */
@@ -87,29 +109,45 @@ video{
   color:#38bdf8!important;
 }
 
+.shaka-range-container{
+  height:4px!important;
+}
+
+.shaka-controls-button-panel{
+  background:
+  linear-gradient(
+    transparent,
+    rgba(0,0,0,.75)
+  )!important;
+}
+
 </style>
 
 </head>
 
 <body>
 
-<div id="player-container">
+<div
+id="pc"
+data-shaka-player-container
+shaka-controls="true">
 
-  <!-- WATERMARK -->
+<!-- WATERMARK -->
 
-  <div id="watermark">
-    TEAMROHITOFFICIAL45
-  </div>
+<div id="watermark">
+TEAMROHITOFFICIAL45
+</div>
 
-  <!-- VIDEO -->
+<!-- VIDEO -->
 
-  <video
-    id="video"
-    autoplay
-    muted
-    playsinline
-    preload="auto">
-  </video>
+<video
+id="video"
+autoplay
+muted
+playsinline
+webkit-playsinline
+preload="auto">
+</video>
 
 </div>
 
@@ -117,172 +155,214 @@ video{
 
 <script>
 
-async function initPlayer(){
+(async function(){
 
-  shaka.polyfill.installAll();
+"use strict";
 
-  // CHECK SUPPORT
+shaka.polyfill.installAll();
 
-  if(!shaka.Player.isBrowserSupported()){
+if(!shaka.Player.isBrowserSupported()){
 
-    alert("Browser Not Supported");
+  alert("Browser Not Supported");
 
-    return;
-  }
-
-  // ELEMENTS
-
-  const video = document.getElementById("video");
-
-  // PLAYER
-
-  const player = new shaka.Player(video);
-
-  // UI
-
-  const ui = new shaka.ui.Overlay(
-    player,
-    document.getElementById("player-container"),
-    video
-  );
-
-  // UI CONFIG
-
-  ui.configure({
-
-    controlPanelElements: [
-
-      "play_pause",
-
-      "mute",
-
-      "volume",
-
-      "time_and_duration",
-
-      "spacer",
-
-      "quality",
-
-      "fullscreen"
-    ],
-
-    seekBarColors: {
-
-      base: "rgba(255,255,255,0.15)",
-
-      buffered: "rgba(56,189,248,0.4)",
-
-      played: "#38bdf8"
-    }
-  });
-
-  // =========================
-  // INSERT YOUR STREAM HERE
-  // =========================
-
-  const stream_url = "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/tll6uwepxa/out/v1/a7f67cbb33df46539312956427343886/cenc.mpd?";
-
-  const key_id = "290e09c837da78d5cd961978d390515c";
-
-  const key = "b748836c71e6a4ca68ef5b5652db6247";
-
-  // =========================
-
-  // DRM + STREAM CONFIG
-
-  player.configure({
-
-    drm:{
-
-      clearKeys:{
-
-        [key_id]: key
-      }
-    },
-
-    streaming:{
-
-      lowLatencyMode:false,
-
-      bufferingGoal:15,
-
-      rebufferingGoal:3,
-
-      bufferBehind:20,
-
-      safeSeekOffset:8,
-
-      stallEnabled:true,
-
-      stallThreshold:2,
-
-      stallSkip:0.5
-    },
-
-    abr:{
-
-      enabled:true,
-
-      defaultBandwidthEstimate:1000000,
-
-      switchInterval:3
-    }
-  });
-
-  // HEADERS
-
-  player.getNetworkingEngine()
-  .registerRequestFilter(function(type,request){
-
-    request.headers["Referer"] =
-      "https://www.jiotv.com/";
-
-    request.headers["User-Agent"] =
-      navigator.userAgent;
-  });
-
-  // ERRORS
-
-  player.addEventListener("error",function(event){
-
-    console.error(event.detail);
-
-    alert(
-      "Playback Error"
-    );
-  });
-
-  // LOAD STREAM
-
-  try{
-
-    await player.load(stream_url);
-
-    console.log("Stream Loaded");
-
-    video.muted = true;
-
-    await video.play();
-
-  }catch(error){
-
-    console.error(error);
-
-    alert("Failed To Load Stream");
-  }
+  return;
 }
 
-// START
+// VIDEO
 
-document.addEventListener(
-  "DOMContentLoaded",
-  initPlayer
+const video =
+document.getElementById("video");
+
+// PLAYER
+
+const player =
+new shaka.Player();
+
+await player.attach(video);
+
+// UI
+
+const ui =
+new shaka.ui.Overlay(
+  player,
+  document.getElementById("pc"),
+  video
 );
+
+// SAME UI STYLE
+
+ui.configure({
+
+  controlPanelElements:[
+
+    "play_pause",
+
+    "mute",
+
+    "volume",
+
+    "time_and_duration",
+
+    "spacer",
+
+    "quality",
+
+    "fullscreen"
+  ],
+
+  seekBarColors:{
+
+    base:
+    "rgba(255,255,255,0.15)",
+
+    buffered:
+    "rgba(56,189,248,0.4)",
+
+    played:
+    "#38bdf8"
+  }
+});
+
+// =========================
+// ADD YOUR STREAM HERE
+// =========================
+
+const stream_url =
+"YOUR_MPD_URL"https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/tll6uwepxa/out/v1/a7f67cbb33df46539312956427343886/cenc.mpd?;
+
+const key_id =
+"YOUR_KEY_ID"290e09c837da78d5cd961978d390515c;
+
+const key =
+"YOUR_KEY"b748836c71e6a4ca68ef5b5652db6247;
+
+// =========================
+
+// CONFIG
+
+player.configure({
+
+  drm:{
+
+    clearKeys:{
+
+      [key_id]:key
+    }
+  },
+
+  manifest:{
+
+    defaultPresentationDelay:4,
+
+    retryParameters:{
+
+      maxAttempts:4,
+
+      baseDelay:1000,
+
+      backoffFactor:1.5,
+
+      fuzzFactor:0.2
+    }
+  },
+
+  streaming:{
+
+    lowLatencyMode:false,
+
+    bufferingGoal:15,
+
+    rebufferingGoal:3,
+
+    safeSeekOffset:8,
+
+    stallEnabled:true,
+
+    stallThreshold:2,
+
+    stallSkip:0.5,
+
+    retryParameters:{
+
+      maxAttempts:4,
+
+      baseDelay:1000,
+
+      backoffFactor:1.5,
+
+      fuzzFactor:0.2
+    }
+  },
+
+  abr:{
+
+    enabled:true,
+
+    defaultBandwidthEstimate:1000000,
+
+    switchInterval:3,
+
+    restrictions:{
+
+      maxHeight:1080
+    }
+  }
+});
+
+// HEADERS
+
+const T =
+shaka.net.NetworkingEngine.RequestType;
+
+player
+.getNetworkingEngine()
+.registerRequestFilter(
+function(type,req){
+
+  req.headers["Referer"] =
+  "https://www.jiotv.com/";
+
+  req.headers["User-Agent"] =
+  navigator.userAgent;
+});
+
+// ERROR
+
+player.addEventListener(
+"error",
+function(ev){
+
+  console.error(ev.detail);
+});
+
+// LOAD STREAM
+
+try{
+
+  await player.load(
+    stream_url
+  );
+
+  video.muted = true;
+
+  await video.play();
+
+  console.log(
+    "Stream Loaded"
+  );
+
+}catch(error){
+
+  console.error(error);
+
+  alert(
+    "Playback Failed"
+  );
+}
+
+})();
 
 </script>
 
 </body>
 </html>
-```
-
